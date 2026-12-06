@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>REGALOS DE EFRAÍN 2026 🎄</title>
+  <!-- Tipografías navideñas elegantes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Mountains+of+Christmas:wght@700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- Leaflet CSS y JS para mapa satelital real interactivo tipo Google Maps -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <style>
+    :root {
+      --rojo-navidad: #9b111e;
+      --rojo-brillante: #c9182b;
+      --verde-oscuro: #0b2e1e;
+      --verde-pino: #14452f;
+      --dorado: #d4af37;
+      --dorado-claro: #f9e29c;
+      --blanco-nieve: #fffdf9;
+      --sombra-dorada: 0 0 26px rgba(212, 175, 55, 0.52);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background:
+        radial-gradient(circle at 15% 12%, rgba(212, 175, 55, 0.16) 0%, transparent 38%),
+        radial-gradient(circle at 85% 22%, rgba(201, 24, 43, 0.2) 0%, transparent 42%),
+        radial-gradient(circle at top, #18543a 0%, var(--verde-oscuro) 55%, #061a11 100%);
+      color: var(--blanco-nieve);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Canvas de nieve y fuegos artificiales */
+    #snow-canvas, #fireworks-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #snow-canvas { z-index: 4; }
+    #fireworks-canvas { z-index: 999; display: none; }
+
+    /* Guirnalda de luces navideñas superiores */
+    .christmas-lights {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 40px;
+      z-index: 500;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(6,26,17,0.9) 0%, transparent 100%);
+      border-top: 3px solid #092417;
+    }
+
+    .bulb {
+      width: 13px;
+      height: 20px;
+      border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
+      margin-top: 4px;
+      position: relative;
+      animation: twinkle 1.8s infinite alternate ease-in-out;
+    }
+    .bulb::before {
+      content: '';
+      position: absolute;
+      top: -5px;
+      left: 3px;
+      width: 7px;
+      height: 5px;
+      background: #222;
+      border-radius: 2px;
+    }
+    .bulb:nth-child(4n+1) { background: #ff2a4b; box-shadow: 0 0 14px #ff2a4b; animation-delay: 0s; }
+    .bulb:nth-child(4n+2) { background: #ffd700; box-shadow: 0 0 14px #ffd700; animation-delay: 0.45s; }
+    .bulb:nth-child(4n+3) { background: #2ecc71; box-shadow: 0 0 14px #2ecc71; animation-delay: 0.9s; }
+    .bulb:nth-child(4n+4) { background: #ffffff; box-shadow: 0 0 14px #ffffff; animation-delay: 1.35s; }
+
+    @keyframes twinkle {
+      0% { opacity: 0.45; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1.08); }
+    }
+
+    /* Adornos navideños decorativos flotantes en esquinas */
+    .corner-ornament {
+      position: fixed;
+      font-size: 2.3rem;
+      z-index: 6;
+      pointer-events: none;
+      opacity: 0.85;
+      filter: drop-shadow(0 0 12px rgba(212, 175, 55, 0.55));
+      animation: floatSway 4s ease-in-out infinite alternate;
+    }
+    .ornament-tl { top: 44px; left: 16px; }
+    .ornament-tr { top: 44px; right: 16px; animation-delay: 1s; }
+    .ornament-bl { bottom: 16px; left: 16px; animation-delay: 2s; }
+
+    @keyframes floatSway {
+      0% { transform: translateY(0px) rotate(-4deg); }
+      100% { transform: translateY(6px) rotate(4deg); }
+    }
+
+    /* Indicador discreto de música continua */
+    .music-pill {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 600;
+      background: rgba(11, 46, 30, 0.94);
+      border: 1.5px solid var(--dorado);
+      color: var(--dorado-claro);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--sombra-dorada), 0 6px 20px rgba(0,0,0,0.45);
+      cursor: pointer;
+    }
+
+    .equalizer {
+      display: inline-flex;
+      align-items: flex-end;
+      height: 13px;
+      gap: 2px;
+    }
+    .equalizer span {
+      width: 3px;
+      height: 5px;
+      background: var(--dorado-claro);
+      border-radius: 2px;
+    }
+    .equalizer.playing span:nth-child(1) { animation: eq 0.6s infinite alternate; }
+    .equalizer.playing span:nth-child(2) { animation: eq 0.4s infinite alternate 0.2s; }
+    .equalizer.playing span:nth-child(3) { animation: eq 0.7s infinite alternate 0.1s; }
+    @keyframes eq {
+      0% { height: 4px; }
+      100% { height: 13px; }
+    }
+
+    .container {
+      position: relative;
+      z-index: 10;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 58px 24px 80px;
+    }
+
+    /* ENCABEZADO HERO ENRIQUECIDO Y DECORADO */
+    header.hero {
+      text-align: center;
+      margin-bottom: 60px;
+      padding: 36px 28px 40px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.22) 0%, transparent 62%),
+        linear-gradient(160deg, rgba(155, 17, 30, 0.36) 0%, rgba(20, 69, 47, 0.88) 48%, rgba(8, 35, 23, 0.96) 100%);
+      border: 2px solid var(--dorado);
+      border-radius: 30px;
+      box-shadow: var(--sombra-dorada), inset 0 0 38px rgba(212, 175, 55, 0.16), 0 20px 45px rgba(0,0,0,0.5);
+      position: relative;
+      overflow: hidden;
+    }
+
+    header.hero::before {
+      content: '';
+      position: absolute;
+      inset: 10px;
+      border: 1px solid rgba(249, 226, 156, 0.35);
+      border-radius: 22px;
+      pointer-events: none;
+    }
+
+    .hero-sparkles {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(2px 2px at 12% 24%, #fffdf9 60%, transparent 100%),
+        radial-gradient(2.5px 2.5px at 26% 72%, #f9e29c 60%, transparent 100%),
+        radial-gradient(2px 2px at 78% 20%, #f9e29c 60%, transparent 100%),
+        radial-gradient(3px 3px at 88% 68%, #ffffff 60%, transparent 100%),
+        radial-gradient(2px 2px at 50% 14%, #ffd700 60%, transparent 100%);
+      opacity: 0.75;
+      pointer-events: none;
+    }
+
+    .hero-ribbon-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(90deg, #7a0916, var(--rojo-brillante), #7a0916);
+      border: 1.5px solid var(--dorado-claro);
+      color: var(--dorado-claro);
+      padding: 6px 20px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.45), 0 0 14px rgba(212, 175, 55, 0.35);
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-title-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-tree-svg {
+      width: 84px;
+      height: 104px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 6px 14px rgba(0,0,0,0.55));
+      animation: treeGlow 3s ease-in-out infinite alternate;
+    }
+    @keyframes treeGlow {
+      from { filter: drop-shadow(0 4px 10px rgba(212, 175, 55, 0.3)); }
+      to { filter: drop-shadow(0 4px 20px rgba(249, 226, 156, 0.75)); }
+    }
+
+    .title-center-block {
+      max-width: 720px;
+    }
+
+    h1.main-title {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: clamp(2.15rem, 5vw, 3.65rem);
+      font-weight: 900;
+      line-height: 1.15;
+      background: linear-gradient(180deg, #ffffff 0%, #fff3c4 38%, var(--dorado) 75%, #a67c1e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 2px;
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,0.7));
+    }
+
+    .ornamental-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin: 14px auto 12px;
+      max-width: 480px;
+      position: relative;
+      z-index: 2;
+    }
+    .ornamental-divider::before,
+    .ornamental-divider::after {
+      content: '';
+      flex: 1;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--dorado-claro), transparent);
+    }
+    .ornamental-divider span {
+      font-size: 1.25rem;
+      filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.8));
+    }
+
+    .subtitle {
+      font-family: 'Mountains of Christmas', cursive;
+      font-size: clamp(1.65rem, 3.4vw, 2.45rem);
+      color: var(--dorado-claro);
+      margin-bottom: 24px;
+      text-shadow: 0 3px 12px rgba(0,0,0,0.75);
+      position: relative;
+      z-index: 2;
+    }
+
+    .countdown-label {
+      font-size: 0.85rem;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--dorado-claro);
+      margin-bottom: 12px;
+      font-weight: 700;
+      position: relative;
+      z-index: 2;
+    }
+
+    .countdown {
+      display: inline-grid;
+      grid-template-columns: repeat(4, minmax(76px, 114px));
+      gap: 16px;
+      background: linear-gradient(145deg, rgba(155, 17, 30, 0.94), rgba(95, 8, 16, 0.98));
+      border: 2px solid var(--dorado-claro);
+      border-radius: 20px;
+      padding: 18px 26px;
+      box-shadow: var(--sombra-dorada), 0 14px 30px rgba(0,0,0,0.5);
+      position: relative;
+      z-index: 2;
+    }
+    .cd-box {
+      background: rgba(6, 26, 17, 0.72);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 14px;
+      padding: 10px 6px;
+    }
+    .cd-box span {
+      display: block;
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 1.95rem;
+      font-weight: 700;
+      color: var(--dorado-claro);
+    }
+    .cd-box small {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #f3e9d2;
+    }
+
+    .finale-banner {
+      display: none;
+      text-align: center;
+      background: linear-gradient(135deg, #b31224, #7a0916);
+      border: 3px solid var(--dorado-claro);
+      border-radius: 24px;
+      padding: 32px 20px;
+      margin-bottom: 48px;
+      box-shadow: 0 0 45px rgba(249, 226, 156, 0.75);
+      animation: pulseGold 2s infinite alternate;
+    }
+    .finale-banner.active { display: block; }
+    .finale-banner h2 {
+      font-family: 'Cinzel Decorative', serif;
+      color: var(--dorado-claro);
+      font-size: clamp(1.8rem, 4.5vw, 2.9rem);
+      margin-bottom: 8px;
+    }
+    .finale-banner p {
+      font-family: 'Mountains of Christmas', cursive;
+      font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+      color: #ffffff;
+    }
+    @keyframes pulseGold {
+      from { box-shadow: 0 0 25px rgba(212, 175, 55, 0.5); }
+      to { box-shadow: 0 0 55px rgba(249, 226, 156, 0.95); }
+    }
+
+    .reveal-section {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.75s ease, transform 0.75s ease;
+      margin-bottom: 68px;
+    }
+    .reveal-section.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .section-title {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: clamp(1.6rem, 3.5vw, 2.3rem);
+      color: var(--dorado-claro);
+      display: inline-block;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--dorado);
+      text-shadow: 0 2px 12px rgba(0,0,0,0.5);
+    }
+    .section-desc {
+      color: #d8e8e0;
+      margin-top: 10px;
+      font-size: 0.98rem;
+    }
+
+    /* DISTRIBUCIÓN DE LOS 2 REGALOS EN UNA SOLA LÍNEA */
+    .gifts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(280px, 1fr));
+      gap: 32px;
+      align-items: stretch;
+    }
+
+    .gift-card {
+      background: linear-gradient(165deg, rgba(20, 69, 47, 0.94), rgba(9, 36, 23, 0.97));
+      border: 2px solid rgba(212, 175, 55, 0.55);
+      border-radius: 22px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: transform 0.32s ease, border-color 0.32s ease, box-shadow 0.32s ease;
+      box-shadow: 0 14px 30px rgba(0,0,0,0.45);
+    }
+    .gift-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--dorado-claro);
+      box-shadow: var(--sombra-dorada), 0 18px 36px rgba(0,0,0,0.55);
+    }
+    .gift-card.confirmed {
+      border-color: #2ecc71;
+      box-shadow: 0 0 26px rgba(46, 204, 113, 0.38);
+    }
+
+    .ribbon-tag {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 3;
+      background: var(--rojo-navidad);
+      color: var(--dorado-claro);
+      border: 1px solid var(--dorado);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.45);
+    }
+
+    /* MARCO DE FOTOGRAFÍA COMPLETA SIN RECORTES */
+    .photo-slot {
+      width: 100%;
+      height: 270px;
+      padding: 16px 16px 44px;
+      background: radial-gradient(circle at center, #113e2a 0%, #071e14 100%);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-bottom: 2px solid rgba(212, 175, 55, 0.38);
+    }
+    .photo-slot img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.55);
+      transition: transform 0.35s ease;
+      cursor: zoom-in;
+    }
+    .gift-card:hover .photo-slot img {
+      transform: scale(1.03);
+    }
+    .photo-placeholder {
+      text-align: center;
+      color: #b7d1c5;
+      padding: 20px;
+      font-size: 0.92rem;
+    }
+    .photo-actions {
+      position: absolute;
+      bottom: 10px;
+      right: 12px;
+      left: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .upload-btn, .zoom-btn {
+      background: rgba(11, 46, 30, 0.92);
+      color: var(--dorado-claro);
+      border: 1px solid var(--dorado);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+    }
+    .upload-btn:hover, .zoom-btn:hover {
+      background: var(--dorado);
+      color: #1a1200;
+    }
+
+    /* Visor modal para ver la fotografía en pantalla completa */
+    .lightbox-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      background: rgba(4, 15, 10, 0.92);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .lightbox-modal.open {
+      display: flex;
+    }
+    .lightbox-content {
+      position: relative;
+      max-width: 92vw;
+      max-height: 88vh;
+      text-align: center;
+    }
+    .lightbox-content img {
+      max-width: 90vw;
+      max-height: 80vh;
+      object-fit: contain;
+      border-radius: 16px;
+      border: 2px solid var(--dorado);
+      box-shadow: var(--sombra-dorada);
+    }
+    .lightbox-caption {
+      margin-top: 10px;
+      color: var(--dorado-claro);
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 1.15rem;
+    }
+    .lightbox-close {
+      position: absolute;
+      top: -16px;
+      right: -12px;
+      background: var(--rojo-navidad);
+      color: var(--dorado-claro);
+      border: 1.5px solid var(--dorado);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .gift-content {
+      padding: 24px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .gift-content h3 {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 1.4rem;
+      color: var(--dorado-claro);
+      margin-bottom: 10px;
+    }
+    .gift-content p {
+      font-size: 0.94rem;
+      line-height: 1.6;
+      color: #e2ede7;
+      margin-bottom: 22px;
+    }
+
+    .confirm-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+    }
+    .status-pill {
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(212, 175, 55, 0.18);
+      color: var(--dorado-claro);
+    }
+    .gift-card.confirmed .status-pill {
+      background: rgba(46, 204, 113, 0.22);
+      color: #6ee7b7;
+    }
+
+    .check-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+    .check-wrap input {
+      width: 21px;
+      height: 21px;
+      accent-color: #2ecc71;
+      cursor: pointer;
+    }
+
+    /* SANTA TRACKER ESTILO GOOGLE MAPS */
+    .tracker-box {
+      background: linear-gradient(155deg, rgba(155, 17, 30, 0.88), rgba(11, 46, 30, 0.95));
+      border: 2px solid var(--dorado);
+      border-radius: 24px;
+      padding: 26px;
+      box-shadow: var(--sombra-dorada), 0 16px 35px rgba(0,0,0,0.5);
+    }
+
+    .map-wrapper {
+      position: relative;
+      width: 100%;
+      height: 440px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid rgba(212, 175, 55, 0.65);
+      margin-bottom: 22px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+
+    #santa-map {
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .gmaps-controls {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 400;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.96);
+      padding: 5px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.35);
+    }
+    .gmaps-btn {
+      border: none;
+      background: transparent;
+      color: #202124;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .gmaps-btn:hover {
+      background: #f1f3f4;
+    }
+    .gmaps-btn.active {
+      background: var(--rojo-navidad);
+      color: #ffffff;
+    }
+
+    .gmaps-recenter {
+      position: absolute;
+      bottom: 24px;
+      right: 12px;
+      z-index: 400;
+      background: #ffffff;
+      color: #202124;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.35);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .gmaps-recenter:hover {
+      background: #f8f9fa;
+    }
+
+    .santa-pin-wrapper {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .santa-radar-ring {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(255, 42, 75, 0.35);
+      border: 2px solid #ffd700;
+      animation: radarPulse 1.8s infinite ease-out;
+    }
+    .santa-emoji-badge {
+      position: relative;
+      z-index: 2;
+      font-size: 26px;
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.7));
+    }
+    @keyframes radarPulse {
+      0% { transform: scale(0.75); opacity: 1; }
+      100% { transform: scale(1.7); opacity: 0; }
+    }
+
+    .tracker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .info-item {
+      background: rgba(6, 26, 17, 0.78);
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(212, 175, 55, 0.38);
+    }
+    .info-item small {
+      display: block;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      color: var(--dorado-claro);
+      margin-bottom: 4px;
+    }
+    .info-item strong {
+      font-size: 0.98rem;
+    }
+
+    .route-line-text {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.88rem;
+      color: #f3e9d2;
+      padding: 12px 16px;
+      background: rgba(0,0,0,0.28);
+      border-radius: 12px;
+      border-left: 4px solid var(--dorado);
+    }
+
+    .sim-controls {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .sim-btn {
+      background: rgba(6, 26, 17, 0.85);
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      color: var(--dorado-claro);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    .sim-btn.active, .sim-btn:hover {
+      background: var(--dorado);
+      color: #1a1200;
+      font-weight: 700;
+    }
+
+    footer {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 24px;
+      border-top: 1px solid rgba(212, 175, 55, 0.3);
+      color: #c5d6ce;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 760px) {
+      .hero-tree-svg {
+        width: 54px;
+        height: 68px;
+      }
+      .hero-title-stage {
+        gap: 10px;
+      }
+      .gifts-grid {
+        grid-template-columns: 1fr;
+      }
+      .countdown {
+        grid-template-columns: repeat(2, 1fr);
+        width: 100%;
+      }
+      .map-wrapper {
+        height: 360px;
+      }
+      .corner-ornament {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Luces navideñas superiores -->
+  <div class="christmas-lights" id="lights-bar" aria-hidden="true"></div>
+
+  <!-- Adornos navideños decorativos -->
+  <div class="corner-ornament ornament-tl" aria-hidden="true">🎄</div>
+  <div class="corner-ornament ornament-tr" aria-hidden="true">⭐</div>
+  <div class="corner-ornament ornament-bl" aria-hidden="true">🎁</div>
+
+  <!-- Nieve y Fuegos Artificiales -->
+  <canvas id="snow-canvas"></canvas>
+  <canvas id="fireworks-canvas"></canvas>
+
+  <!-- Audio continuo cancion1.mp3 -->
+  <audio id="bg-music" src="cancion1.mp3" loop autoplay preload="auto"></audio>
+  <div class="music-pill" id="music-pill" title="CANCION 1 en reproducción continua">
+    🎵
+    <div class="equalizer playing" id="music-eq"><span></span><span></span><span></span></div>
+    <span id="music-label">CANCION 1 • Activa</span>
+  </div>
+
+  <!-- Visor de foto completa -->
+  <div class="lightbox-modal" id="lightbox-modal">
+    <div class="lightbox-content">
+      <button class="lightbox-close" id="lightbox-close" title="Cerrar">✕</button>
+      <img id="lightbox-img" src="" alt="Vista completa" />
+      <div class="lightbox-caption" id="lightbox-caption"></div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Encabezado Principal Decorado -->
+    <header class="hero">
+      <div class="hero-sparkles" aria-hidden="true"></div>
+
+      <div class="hero-ribbon-badge">
+        <span>✨</span>
+        <span>Edición Especial • Navidad 2026</span>
+        <span>✨</span>
+      </div>
+
+      <div class="hero-title-stage">
+        <svg class="hero-tree-svg" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="43" y="96" width="14" height="18" rx="2" fill="#5c3317" stroke="#d4af37" stroke-width="1.2"/>
+          <polygon points="50,22 18,62 82,62" fill="#1b5e3c" stroke="#d4af37" stroke-width="1.5"/>
+          <polygon points="50,42 14,82 86,82" fill="#14492e" stroke="#d4af37" stroke-width="1.5"/>
+          <polygon points="50,60 10,100 90,100" fill="#0e3823" stroke="#d4af37" stroke-width="1.5"/>
+          <polygon points="50,4 54,14 65,14 56,20 59,30 50,24 41,30 44,20 35,14 46,14" fill="#ffd700"/>
+          <circle cx="38" cy="52" r="3.5" fill="#ff2a4b"/>
+          <circle cx="62" cy="55" r="3.5" fill="#ffd700"/>
+          <circle cx="30" cy="74" r="4" fill="#ffd700"/>
+          <circle cx="52" cy="72" r="3.5" fill="#ffffff"/>
+          <circle cx="70" cy="76" r="4" fill="#ff2a4b"/>
+          <circle cx="26" cy="92" r="4" fill="#ff2a4b"/>
+          <circle cx="50" cy="90" r="4" fill="#ffd700"/>
+          <circle cx="74" cy="93" r="4" fill="#ffffff"/>
+        </svg>
+
+        <div class="title-center-block">
+          <h1 class="main-title">REGALOS DE EFRAÍN 2026</h1>
+        </div>
+
+        <svg class="hero-tree-svg" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="43" y="96" width="14" height="18" rx="2" fill="#5c3317" stroke="#d4af37" stroke-width="1.2"/>
+          <polygon points="50,22 18,62 82,62" fill="#1b5e3c" stroke="#d4af37" stroke-width="1.5"/>
+          <polygon points="50,42 14,82 86,82" fill="#14492e" stroke="#d4af37" stroke-width="1.5"/>
+          <polygon points="50,60 10,100 90,100" fill="#0e3823" stroke="#d4af37" stroke-width="1.5"/>
+          <polygon points="50,4 54,14 65,14 56,20 59,30 50,24 41,30 44,20 35,14 46,14" fill="#ffd700"/>
+          <circle cx="38" cy="52" r="3.5" fill="#ffd700"/>
+          <circle cx="62" cy="55" r="3.5" fill="#ff2a4b"/>
+          <circle cx="30" cy="74" r="4" fill="#ffffff"/>
+          <circle cx="52" cy="72" r="3.5" fill="#ff2a4b"/>
+          <circle cx="70" cy="76" r="4" fill="#ffd700"/>
+          <circle cx="26" cy="92" r="4" fill="#ffd700"/>
+          <circle cx="50" cy="90" r="4" fill="#ffffff"/>
+          <circle cx="74" cy="93" r="4" fill="#ff2a4b"/>
+        </svg>
+      </div>
+
+      <div class="ornamental-divider" aria-hidden="true">
+        <span>🔔 🎁 🔔</span>
+      </div>
+
+      <p class="subtitle">"Mi lista de deseos para esta Navidad"</p>
+
+      <div class="countdown-label">⏳ Cuenta regresiva hasta el 25 de diciembre de 2026</div>
+      <div class="countdown">
+        <div class="cd-box"><span id="d">00</span><small>Días</small></div>
+        <div class="cd-box"><span id="h">00</span><small>Horas</small></div>
+        <div class="cd-box"><span id="m">00</span><small>Minutos</small></div>
+        <div class="cd-box"><span id="s">00</span><small>Segundos</small></div>
+      </div>
+    </header>
+
+    <!-- Final Navideño (25 Dic 00:30 Sonora) -->
+    <div class="finale-banner" id="finale-banner">
+      <h2>🎆 ¡FELIZ NAVIDAD, EFRAÍN! 🎆</h2>
+      <p>🎅 ¡Santa ha llegado a tu destino! 🎄</p>
+    </div>
+
+    <!-- Lista de 2 Regalos -->
+    <section class="reveal-section">
+      <div class="section-header">
+        <h2 class="section-title">🎁 Lista Oficial de Deseos 2026</h2>
+        <p class="section-desc">Dos regalos elegidos especialmente para esta Navidad. Haz clic en cualquier foto para verla en tamaño grande.</p>
+      </div>
+      <div class="gifts-grid" id="gifts-grid"></div>
+    </section>
+
+    <!-- SANTA TRACKER 2026 estilo Google Maps -->
+    <section class="reveal-section">
+      <div class="section-header">
+        <h2 class="section-title">🎅 SANTA TRACKER 2026</h2>
+        <p class="section-desc">Seguimiento satelital en vivo rumbo a Sonora, México (Hora Sonora UTC-7)</p>
+      </div>
+
+      <div class="tracker-box">
+        <div class="map-wrapper">
+          <div id="santa-map"></div>
+
+          <div class="gmaps-controls">
+            <button class="gmaps-btn active" data-layer="satelite">🛰️ Satélite</button>
+            <button class="gmaps-btn" data-layer="calles">🗺️ Mapa</button>
+            <button class="gmaps-btn" data-layer="oscuro">🌙 Nocturno</button>
+          </div>
+
+          <button class="gmaps-recenter" id="recenter-santa-btn">
+            🎯 Centrar en Santa
+          </button>
+        </div>
+
+        <div class="tracker-grid">
+          <div class="info-item">
+            <small>📍 Ubicación actual</small>
+            <strong id="t-ubicacion">Taller de Santa, Polo Norte</strong>
+          </div>
+          <div class="info-item">
+            <small>🌎 País / Región</small>
+            <strong id="t-pais">Polo Norte</strong>
+          </div>
+          <div class="info-item">
+            <small>🧭 Próximo destino</small>
+            <strong id="t-proximo">Recorrido mundial (24 dic)</strong>
+          </div>
+          <div class="info-item">
+            <small>⏱️ Tiempo para llegar a Sonora</small>
+            <strong id="t-tiempo">Calculando...</strong>
+          </div>
+        </div>
+
+        <div class="route-line-text">
+          <div>
+            <strong>🛷 Ruta recorrida:</strong> <span id="t-ruta">En el Polo Norte preparando los regalos.</span>
+          </div>
+          <div class="sim-controls">
+            <button class="sim-btn active" data-sim="real">🕒 En Vivo</button>
+            <button class="sim-btn" data-sim="nochebuena">🛷 Vista previa 24 Dic</button>
+            <button class="sim-btn" data-sim="llegada">🎆 Vista previa Llegada</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    ✨ REGALOS DE EFRAÍN 2026 • Edición Especial de Navidad • Sonora, México ✨
+  </footer>
+
+  <script>
+    /*****************************************************************
+     * 1. MÚSICA CONTINUA (cancion1.mp3)
+     *****************************************************************/
+    const audio = document.getElementById('bg-music');
+    const musicLabel = document.getElementById('music-label');
+    const musicEq = document.getElementById('music-eq');
+
+    function ensureMusicPlaying() {
+      if (audio.paused) {
+        audio.play().then(() => {
+          musicLabel.textContent = 'CANCION 1 • Sonando';
+          musicEq.classList.add('playing');
+        }).catch(() => {
+          musicLabel.textContent = 'Toca para activar CANCION 1';
+          musicEq.classList.remove('playing');
+        });
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', ensureMusicPlaying);
+    ['click', 'touchstart', 'keydown'].forEach(evt => {
+      document.addEventListener(evt, ensureMusicPlaying);
+    });
+    audio.addEventListener('ended', () => {
+      audio.currentTime = 0;
+      audio.play();
+    });
+
+    /*****************************************************************
+     * 2. LUCES, NIEVE ANIMADA Y APARICIÓN SUAVE AL SCROLL
+     *****************************************************************/
+    const lightsBar = document.getElementById('lights-bar');
+    const bulbCount = Math.max(18, Math.floor(window.innerWidth / 48));
+    for (let i = 0; i < bulbCount; i++) {
+      const b = document.createElement('div');
+      b.className = 'bulb';
+      lightsBar.appendChild(b);
+    }
+
+    (function snowEffect() {
+      const canvas = document.getElementById('snow-canvas');
+      const ctx = canvas.getContext('2d');
+      let w = canvas.width = window.innerWidth;
+      let h = canvas.height = window.innerHeight;
+      window.addEventListener('resize', () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      });
+      const flakes = Array.from({ length: 75 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 2.8 + 1.1,
+        v: Math.random() * 1.0 + 0.4,
+        drift: Math.random() * 0.5 - 0.25
+      }));
+      function frame() {
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = 'rgba(255, 253, 249, 0.82)';
+        ctx.beginPath();
+        for (const f of flakes) {
+          ctx.moveTo(f.x, f.y);
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          f.y += f.v;
+          f.x += f.drift + Math.sin(f.y * 0.01) * 0.25;
+          if (f.y > h) { f.y = -5; f.x = Math.random() * w; }
+        }
+        ctx.fill();
+        requestAnimationFrame(frame);
+      }
+      frame();
+    })();
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal-section').forEach(sec => observer.observe(sec));
+
+    /*****************************************************************
+     * 3. VISOR DE IMAGEN COMPLETA (LIGHTBOX)
+     *****************************************************************/
+    const lightboxModal = document.getElementById('lightbox-modal');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxCaption = document.getElementById('lightbox-caption');
+
+    function openLightbox(src, title) {
+      lightboxImg.src = src;
+      lightboxCaption.textContent = title;
+      lightboxModal.classList.add('open');
+    }
+    document.getElementById('lightbox-close').addEventListener('click', () => {
+      lightboxModal.classList.remove('open');
+    });
+    lightboxModal.addEventListener('click', (e) => {
+      if (e.target === lightboxModal) lightboxModal.classList.remove('open');
+    });
+
+    /*****************************************************************
+     * 4. REGALOS FIJOS (SIN TECLADO) + FOTOS Y CONFIRMACIÓN
+     *****************************************************************/
+    const KEY_CHECKS = 'efrain_2026_checks';
+    const KEY_PHOTOS = 'efrain_2026_photos';
+
+    const REGALOS = [
+      {
+        id: 1,
+        nombre: 'Raspberry Pi',
+        descripcion: 'Computadora de placa única para programación, servidores y proyectos de electrónica.',
+        defaultImg: 'imagen1.jpg',
+        labelFoto: 'IMAGEN 1'
+      },
+      {
+        id: 2,
+        nombre: 'Piensa Rápido',
+        descripcion: 'Juego de mesa de agilidad mental y palabras contra reloj para jugar en familia.',
+        defaultImg: 'imagen2.jpg',
+        labelFoto: 'IMAGEN 2'
+      }
+    ];
+
+    function getChecks() {
+      try { return JSON.parse(localStorage.getItem(KEY_CHECKS)) || {}; }
+      catch { return {}; }
+    }
+    function getPhotos() {
+      try { return JSON.parse(localStorage.getItem(KEY_PHOTOS)) || {}; }
+      catch { return {}; }
+    }
+
+    function renderGifts() {
+      const grid = document.getElementById('gifts-grid');
+      const checks = getChecks();
+      const photos = getPhotos();
+      grid.innerHTML = '';
+
+      REGALOS.forEach(item => {
+        const isConfirmed = Boolean(checks[item.id]);
+        const imgSrc = photos[item.id] || item.defaultImg;
+
+        const card = document.createElement('article');
+        card.className = `gift-card ${isConfirmed ? 'confirmed' : ''}`;
+        card.innerHTML = `
+          <span class="ribbon-tag">🎄 Regalo #${item.id}</span>
+          <div class="photo-slot">
+            <img src="${imgSrc}" alt="${item.nombre}"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="photo-placeholder" style="display:none;">
+              📷 Espacio para <strong>${item.labelFoto}</strong>
+            </div>
+            <div class="photo-actions">
+              <button type="button" class="zoom-btn">🔍 Ver completa</button>
+              <label class="upload-btn">
+                📷 Poner ${item.labelFoto}
+                <input type="file" accept="image/*" style="display:none;">
+              </label>
+            </div>
+          </div>
+          <div class="gift-content">
+            <div>
+              <h3>${item.nombre}</h3>
+              <p>${item.descripcion}</p>
+            </div>
+            <div class="confirm-bar">
+              <span class="status-pill">${isConfirmed ? '✅ Confirmado' : '🎁 Pendiente'}</span>
+              <label class="check-wrap">
+                <input type="checkbox" ${isConfirmed ? 'checked' : ''}>
+                Confirmar
+              </label>
+            </div>
+          </div>
+        `;
+
+        const imgEl = card.querySelector('img');
+        imgEl.addEventListener('click', () => openLightbox(imgSrc, item.nombre));
+        card.querySelector('.zoom-btn').addEventListener('click', () => openLightbox(imgSrc, item.nombre));
+
+        card.querySelector('input[type="file"]').addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const currentPhotos = getPhotos();
+            currentPhotos[item.id] = reader.result;
+            localStorage.setItem(KEY_PHOTOS, JSON.stringify(currentPhotos));
+            renderGifts();
+          };
+          reader.readAsDataURL(file);
+        });
+
+        card.querySelector('input[type="checkbox"]').addEventListener('change', (e) => {
+          const currentChecks = getChecks();
+          currentChecks[item.id] = e.target.checked;
+          localStorage.setItem(KEY_CHECKS, JSON.stringify(currentChecks));
+          renderGifts();
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    /*****************************************************************
+     * 5. MAPA SATELITAL REAL ESTILO GOOGLE MAPS + SANTA TRACKER 2026
+     *****************************************************************/
+    const RUTA_REAL = [
+      { p: 0.00, lat: 84.5000, lng: -40.0000, ubicacion: 'Taller de Santa', pais: 'Polo Norte' },
+      { p: 0.14, lat: -36.8485, lng: 174.7633, ubicacion: 'Auckland', pais: 'Nueva Zelanda' },
+      { p: 0.25, lat: -33.8688, lng: 151.2093, ubicacion: 'Sídney', pais: 'Australia' },
+      { p: 0.36, lat: 35.6762, lng: 139.6503, ubicacion: 'Tokio', pais: 'Japón' },
+      { p: 0.48, lat: 25.2048, lng: 55.2708, ubicacion: 'Dubái', pais: 'Emiratos Árabes' },
+      { p: 0.60, lat: 48.8566, lng: 2.3522, ubicacion: 'París y Madrid', pais: 'Europa' },
+      { p: 0.72, lat: -22.9068, lng: -43.1729, ubicacion: 'Río de Janeiro', pais: 'Brasil' },
+      { p: 0.85, lat: 40.7128, lng: -74.0060, ubicacion: 'Nueva York', pais: 'Estados Unidos' },
+      { p: 0.94, lat: 19.4326, lng: -99.1332, ubicacion: 'Ciudad de México', pais: 'México' },
+      { p: 1.00, lat: 27.0706, lng: -109.4437, ubicacion: 'Destino de Efraín', pais: 'Sonora, México' }
+    ];
+
+    const map = L.map('santa-map', {
+      center: [45, -40],
+      zoom: 2,
+      minZoom: 2,
+      maxZoom: 16,
+      worldCopyJump: true
+    });
+
+    const sateliteBase = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      attribution: 'Satélite © Esri'
+    });
+    const sateliteLabels = L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}');
+    const capaSatelite = L.layerGroup([sateliteBase, sateliteLabels]).addTo(map);
+
+    const capaCalles = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      attribution: '© OpenStreetMap & CARTO'
+    });
+
+    const capaOscuro = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+      attribution: '© OpenStreetMap & CARTO'
+    });
+
+    const capasDisponibles = {
+      satelite: capaSatelite,
+      calles: capaCalles,
+      oscuro: capaOscuro
+    };
+
+    document.querySelectorAll('.gmaps-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.gmaps-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        Object.values(capasDisponibles).forEach(layer => map.removeLayer(layer));
+        capasDisponibles[btn.dataset.layer].addTo(map);
+      });
+    });
+
+    const santaIcon = L.divIcon({
+      className: '',
+      html: `<div class="santa-pin-wrapper"><div class="santa-radar-ring"></div><span class="santa-emoji-badge">🎅</span></div>`,
+      iconSize: [44, 44],
+      iconAnchor: [22, 22]
+    });
+
+    const destIcon = L.divIcon({
+      className: '',
+      html: `<div style="font-size:24px; filter:drop-shadow(0 2px 6px rgba(0,0,0,0.8));">🎄</div>`,
+      iconSize: [28, 28],
+      iconAnchor: [14, 14]
+    });
+
+    L.marker([27.0706, -109.4437], { icon: destIcon })
+      .addTo(map)
+      .bindPopup('<strong>🎄 Destino de Efraín</strong><br>Sonora, México');
+
+    const santaMarker = L.marker([84.5, -40], { icon: santaIcon })
+      .addTo(map)
+      .bindPopup('<strong>🎅 Trineo de Santa Claus</strong><br>En ruta navideña 2026');
+
+    const routePolyline = L.polyline([], {
+      color: '#ffd700',
+      weight: 3.5,
+      opacity: 0.9,
+      dashArray: '8, 8'
+    }).addTo(map);
+
+    let currentSantaLatLng = [84.5, -40];
+    let firstAutoCenter = true;
+
+    document.getElementById('recenter-santa-btn').addEventListener('click', () => {
+      map.flyTo(currentSantaLatLng, 4, { duration: 1.2 });
+      santaMarker.openPopup();
+    });
+
+    let simMode = 'real';
+    document.querySelectorAll('.sim-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.sim-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        simMode = btn.dataset.sim;
+        firstAutoCenter = true;
+        updateClockAndTracker();
+      });
+    });
+
+    let fireworksStarted = false;
+    function startFireworks() {
+      if (fireworksStarted) return;
+      fireworksStarted = true;
+      const canvas = document.getElementById('fireworks-canvas');
+      canvas.style.display = 'block';
+      const ctx = canvas.getContext('2d');
+      let w = canvas.width = window.innerWidth;
+      let h = canvas.height = window.innerHeight;
+      const sparks = [];
+      const colors = ['#ffd700', '#ff3b5c', '#2ecc71', '#ffffff'];
+
+      setInterval(() => {
+        if (!document.getElementById('finale-banner').classList.contains('active')) return;
+        const cx = Math.random() * w * 0.8 + w * 0.1;
+        const cy = Math.random() * h * 0.45 + h * 0.1;
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        for (let i = 0; i < 38; i++) {
+          const a = (Math.PI * 2 * i) / 38;
+          const sp = Math.random() * 3.5 + 1.5;
+          sparks.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, alpha: 1, color });
+        }
+      }, 950);
+
+      function loop() {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          s.x += s.vx; s.y += s.vy; s.vy += 0.04; s.alpha -= 0.015;
+          if (s.alpha <= 0) { sparks.splice(i, 1); continue; }
+          ctx.globalAlpha = s.alpha;
+          ctx.fillStyle = s.color;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, 2.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(loop);
+      }
+      loop();
+    }
+
+    function updateClockAndTracker() {
+      let now = new Date();
+      if (simMode === 'nochebuena') {
+        now = new Date('2026-12-24T18:00:00-07:00');
+      } else if (simMode === 'llegada') {
+        now = new Date('2026-12-25T00:30:05-07:00');
+      }
+
+      const navidad = new Date('2026-12-25T00:00:00-07:00');
+      const inicio24 = new Date('2026-12-24T00:00:00-07:00');
+      const llegada = new Date('2026-12-25T00:30:00-07:00');
+
+      const diffNav = Math.max(0, navidad - now);
+      document.getElementById('d').textContent = String(Math.floor(diffNav / 86400000)).padStart(2, '0');
+      document.getElementById('h').textContent = String(Math.floor((diffNav / 3600000) % 24)).padStart(2, '0');
+      document.getElementById('m').textContent = String(Math.floor((diffNav / 60000) % 60)).padStart(2, '0');
+      document.getElementById('s').textContent = String(Math.floor((diffNav / 1000) % 60)).padStart(2, '0');
+
+      const diffLlegada = llegada - now;
+      const finaleBanner = document.getElementById('finale-banner');
+
+      if (diffLlegada <= 0) {
+        currentSantaLatLng = [27.0706, -109.4437];
+        santaMarker.setLatLng(currentSantaLatLng);
+        routePolyline.setLatLngs(RUTA_REAL.map(r => [r.lat, r.lng]));
+
+        document.getElementById('t-ubicacion').textContent = '¡En destino de Efraín!';
+        document.getElementById('t-pais').textContent = 'Sonora, México';
+        document.getElementById('t-proximo').textContent = 'Regalos entregados 🎁';
+        document.getElementById('t-tiempo').textContent = '¡Ya llegó!';
+        document.getElementById('t-ruta').textContent = RUTA_REAL.map(r => r.pais).join(' → ');
+
+        finaleBanner.classList.add('active');
+        startFireworks();
+        if (firstAutoCenter) {
+          map.setView(currentSantaLatLng, 6);
+          firstAutoCenter = false;
+        }
+      } else if (now < inicio24) {
+        finaleBanner.classList.remove('active');
+        currentSantaLatLng = [84.5, -40];
+        santaMarker.setLatLng(currentSantaLatLng);
+        routePolyline.setLatLngs([currentSantaLatLng]);
+
+        document.getElementById('t-ubicacion').textContent = 'Taller de Santa, Polo Norte';
+        document.getElementById('t-pais').textContent = 'Polo Norte';
+        document.getElementById('t-proximo').textContent = 'Salida mundial el 24 de diciembre';
+        const dR = Math.floor(diffLlegada / 86400000);
+        const hR = Math.floor((diffLlegada / 3600000) % 24);
+        const mR = Math.floor((diffLlegada / 60000) % 60);
+        document.getElementById('t-tiempo').textContent = `${dR}d ${hR}h ${mR}m`;
+        document.getElementById('t-ruta').textContent = 'Polo Norte (preparando el trineo).';
+        if (firstAutoCenter) {
+          map.setView([55, -70], 2);
+          firstAutoCenter = false;
+        }
+      } else {
+        finaleBanner.classList.remove('active');
+        const prog = Math.min(1, Math.max(0, (now - inicio24) / (llegada - inicio24)));
+        let idx = 0;
+        for (let i = 0; i < RUTA_REAL.length - 1; i++) {
+          if (prog >= RUTA_REAL[i].p) idx = i;
+        }
+        const a = RUTA_REAL[idx];
+        const b = RUTA_REAL[Math.min(idx + 1, RUTA_REAL.length - 1)];
+        const segP = (prog - a.p) / ((b.p - a.p) || 1);
+        const curLat = a.lat + (b.lat - a.lat) * segP;
+        const curLng = a.lng + (b.lng - a.lng) * segP;
+
+        currentSantaLatLng = [curLat, curLng];
+        santaMarker.setLatLng(currentSantaLatLng);
+
+        const pts = RUTA_REAL.slice(0, idx + 1).map(r => [r.lat, r.lng]);
+        pts.push(currentSantaLatLng);
+        routePolyline.setLatLngs(pts);
+
+        document.getElementById('t-ubicacion').textContent = a.ubicacion;
+        document.getElementById('t-pais').textContent = a.pais;
+        document.getElementById('t-proximo').textContent = `${b.ubicacion} (${b.pais})`;
+        const hR = Math.floor(diffLlegada / 3600000);
+        const mR = Math.floor((diffLlegada / 60000) % 60);
+        const sR = Math.floor((diffLlegada / 1000) % 60);
+        document.getElementById('t-tiempo').textContent = `${hR}h ${mR}m ${sR}s`;
+        document.getElementById('t-ruta').textContent = RUTA_REAL.slice(0, idx + 1).map(r => r.pais).join(' → ');
+
+        if (firstAutoCenter) {
+          map.setView(currentSantaLatLng, 4);
+          firstAutoCenter = false;
+        }
+      }
+    }
+
+    renderGifts();
+    updateClockAndTracker();
+    setInterval(updateClockAndTracker, 1000);
+  </script>
+</body>
+</html>
