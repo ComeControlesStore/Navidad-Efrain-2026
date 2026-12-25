@@ -433,11 +433,11 @@
       inset: 0;
       pointer-events: none;
       background:
-        radial-gradient(circle at center, transparent 58%, rgba(0, 0, 0, 0.56) 100%),
+        radial-gradient(circle at center, transparent 62%, rgba(0, 0, 0, 0.42) 100%),
         repeating-linear-gradient(
           0deg,
-          rgba(255, 255, 255, 0.02) 0px,
-          rgba(255, 255, 255, 0.02) 1px,
+          rgba(255, 255, 255, 0.015) 0px,
+          rgba(255, 255, 255, 0.015) 1px,
           transparent 1px,
           transparent 3px
         );
@@ -1047,7 +1047,7 @@
   <canvas id="fireworks-canvas"></canvas>
 
   <!-- Audio continuo cancion1.mp3 -->
-  <audio id="bg-music" src="cancion1.mp3" loop autoplay preload="auto"></audio>
+  <audio id="bg-music" src="./cancion1.mp3" loop autoplay preload="auto"></audio>
   <div class="music-pill" id="music-pill" title="CANCION 1 en reproducción continua">
     🎵
     <div class="equalizer playing" id="music-eq"><span></span><span></span><span></span></div>
@@ -1142,7 +1142,7 @@
 
       <div class="santa-cam-wrapper">
         <div class="cam-screen" id="santa-cam-screen">
-          <video id="santa-cam-video" src="video1.mp4" autoplay loop muted playsinline preload="metadata"></video>
+          <video id="santa-cam-video" src="./video1.mp4" autoplay loop muted playsinline preload="auto"></video>
           <div class="cam-scanlines" aria-hidden="true"></div>
           <div class="cam-corner tl" aria-hidden="true"></div>
           <div class="cam-corner tr" aria-hidden="true"></div>
@@ -1251,9 +1251,9 @@
   </footer>
 
   <script>
-    /*****************************************************************
+    /*
      * ESTADO COMPARTIDO ENTRE SANTA TRACKER Y SANTA CAM 1.0
-     *****************************************************************/
+     */
     const santaLiveState = {
       phase: 'polo',
       ubicacion: 'Taller de Santa, Polo Norte',
@@ -1265,9 +1265,9 @@
       altitudFt: 0
     };
 
-    /*****************************************************************
+    /*
      * 1. MÚSICA CONTINUA (cancion1.mp3)
-     *****************************************************************/
+     */
     const audio = document.getElementById('bg-music');
     const musicLabel = document.getElementById('music-label');
     const musicEq = document.getElementById('music-eq');
@@ -1293,9 +1293,9 @@
       audio.play();
     });
 
-    /*****************************************************************
+    /*
      * 2. LUCES, NIEVE ANIMADA Y APARICIÓN SUAVE AL SCROLL
-     *****************************************************************/
+     */
     const lightsBar = document.getElementById('lights-bar');
     const bulbCount = Math.max(18, Math.floor(window.innerWidth / 48));
     for (let i = 0; i < bulbCount; i++) {
@@ -1344,9 +1344,9 @@
     }, { threshold: 0.1 });
     document.querySelectorAll('.reveal-section').forEach(sec => observer.observe(sec));
 
-    /*****************************************************************
+    /*
      * 3. VISOR DE IMAGEN COMPLETA (LIGHTBOX)
-     *****************************************************************/
+     */
     const lightboxModal = document.getElementById('lightbox-modal');
     const lightboxImg = document.getElementById('lightbox-img');
     const lightboxCaption = document.getElementById('lightbox-caption');
@@ -1363,9 +1363,9 @@
       if (e.target === lightboxModal) lightboxModal.classList.remove('open');
     });
 
-    /*****************************************************************
+    /*
      * 4. REGALOS FIJOS + FOTOS Y CONFIRMACIÓN
-     *****************************************************************/
+     */
     const KEY_CHECKS = 'efrain_2026_checks';
     const KEY_PHOTOS = 'efrain_2026_photos';
 
@@ -1374,14 +1374,14 @@
         id: 1,
         nombre: 'Teclado',
         descripcion: 'Piano MiniLab3 Midi para disfrutar de horas de piezas maestras y diversión.',
-        defaultImg: 'imagen1.jpg',
+        defaultImg: './imagen1.jpg',
         labelFoto: 'IMAGEN 1'
       },
       {
         id: 2,
         nombre: 'Pizarrón y Accesorios',
         descripcion: 'Pizarrón, plumones de pizarrón y borrador para poder anotar pendientes y dibujar.',
-        defaultImg: 'imagen2.jpg',
+        defaultImg: './imagen2.jpg',
         labelFoto: 'IMAGEN 2'
       }
     ];
@@ -1466,9 +1466,9 @@
       });
     }
 
-    /*****************************************************************
-     * 5. SANTA CAM 1.0 (VIDEO video1.mp4 EN SILENCIO + HUD + CASCABELES)
-     *****************************************************************/
+    /*
+     * 5. SANTA CAM 1.0 (VIDEO video1.mp4 EN SILENCIO + AUTOPLAY ROBUSTO + HUD + CASCABELES)
+     */
     (function initSantaCam() {
       const camVideo = document.getElementById('santa-cam-video');
       const camScreen = document.getElementById('santa-cam-screen');
@@ -1476,11 +1476,23 @@
       const soundBtn = document.getElementById('cam-sound-btn');
       const fsBtn = document.getElementById('cam-fullscreen-btn');
 
-      // Bloquear por completo cualquier sonido del video video1.mp4
+      // Bloquear por completo cualquier sonido del video video1.mp4 y asegurar reproducción
       if (camVideo) {
         camVideo.muted = true;
         camVideo.volume = 0;
-        camVideo.play().catch(() => {});
+
+        const tryPlay = () => {
+          camVideo.muted = true;
+          camVideo.volume = 0;
+          camVideo.play().catch(() => {});
+        };
+
+        tryPlay();
+        camVideo.addEventListener('canplay', tryPlay, { once: true });
+        camVideo.addEventListener('loadeddata', tryPlay, { once: true });
+        document.addEventListener('click', tryPlay, { once: true });
+        document.addEventListener('touchstart', tryPlay, { once: true });
+
         camVideo.addEventListener('volumechange', () => {
           if (!camVideo.muted || camVideo.volume !== 0) {
             camVideo.muted = true;
@@ -1561,9 +1573,9 @@
       });
     })();
 
-    /*****************************************************************
+    /*
      * 6. SANTA TRACKER 2026 (ACTUALIZA MAPA Y SANTA CAM EN VIVO)
-     *****************************************************************/
+     */
     const RUTA_REAL = [
       { p: 0.00, lat: 84.5000, lng: -40.0000, ubicacion: 'Taller de Santa', pais: 'Polo Norte' },
       { p: 0.14, lat: -36.8485, lng: 174.7633, ubicacion: 'Auckland', pais: 'Nueva Zelanda' },
